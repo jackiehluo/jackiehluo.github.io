@@ -1,0 +1,286 @@
+body.writing {
+    font-size: 13px;
+}
+
+.writing #sky {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.writing #rings {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.writing #rings ellipse {
+    fill: none;
+    stroke: #e6e6e6;
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+}
+
+.writing #orb-container {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--orb-size, 240px);
+    height: var(--orb-size, 240px);
+    min-height: 0;
+    max-height: none;
+    transform: translate(-50%, -50%);
+}
+
+.writing .ring-year {
+    position: absolute;
+    font-size: 10px;
+    color: #bbb;
+    background: #fff;
+    padding: 0 4px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.writing #orbit .piece {
+    position: absolute;
+    left: 0;
+    top: 0;
+    white-space: nowrap;
+    font-weight: 300;
+    font-size: 13px;
+    line-height: 1.2;
+    padding: 2px 0;
+    opacity: 0;
+    transition: opacity 0.6s ease, color 0.2s ease;
+}
+
+.writing #orbit .piece.placed {
+    opacity: 1;
+}
+
+.writing #orbit .piece.faint {
+    color: #777;
+    font-size: 12px;
+}
+
+.writing #orbit.hovering .piece:not(.active) {
+    color: #c4c4c4;
+}
+
+.writing #orbit .piece.active {
+    color: #222;
+    font-weight: 700;
+}
+
+.writing .glyph {
+    display: inline-block;
+    width: 12px;
+    font-size: 10px;
+    color: #999;
+    text-align: center;
+    margin-right: 4px;
+    font-weight: 300;
+}
+
+.writing #card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 240px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid #222;
+    font-size: 12px;
+    line-height: 1.45;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    z-index: 2;
+}
+
+.writing #card.visible {
+    opacity: 1;
+}
+
+.writing #card .meta {
+    color: #999;
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.writing #card .subtitle {
+    font-style: italic;
+    color: #555;
+    margin-top: 4px;
+}
+
+.writing #card .read {
+    margin-top: 8px;
+    font-weight: 700;
+}
+
+.writing .corner {
+    position: absolute;
+    z-index: 1;
+}
+
+.writing .corner.home {
+    left: 40px;
+    top: 34px;
+}
+
+.writing .corner.title {
+    right: 40px;
+    top: 34px;
+    text-align: right;
+}
+
+.writing .corner.title h1 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 300;
+    color: #999;
+}
+
+.writing .corner.title .hint {
+    margin: 2px 0 0;
+    font-size: 11px;
+    color: #999;
+}
+
+.writing .corner.legend {
+    left: 40px;
+    bottom: 30px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    gap: 1.6em;
+    font-size: 11px;
+    color: #999;
+}
+
+.writing .corner.toggle {
+    right: 40px;
+    bottom: 30px;
+    font: inherit;
+    font-size: 11px;
+    color: #999;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+.writing .corner.toggle:hover {
+    color: #222;
+}
+
+.writing #list {
+    display: none;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0 8vw 8em;
+}
+
+.writing #list h2 {
+    font-size: 11px;
+    font-weight: 300;
+    color: #aaa;
+    margin: 2.6em 0 0.4em;
+}
+
+.writing #list ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.writing #list li {
+    padding: 8px 0;
+    border-top: 1px solid #f0f0f0;
+}
+
+.writing #list li a {
+    font-weight: 400;
+}
+
+.writing #list .venue {
+    margin-left: 6px;
+    font-size: 11px;
+    font-style: italic;
+    color: #999;
+}
+
+.writing #list .subtitle {
+    display: block;
+    margin: 3px 0 0 16px;
+    font-size: 12px;
+    font-style: italic;
+    color: #888;
+    text-wrap: pretty;
+}
+
+body.writing.as-list #sky {
+    height: auto;
+    overflow: visible;
+    padding: 34px 0 0;
+}
+
+body.writing.as-list .hint,
+body.writing.as-list .ring-year,
+body.writing.as-list #rings,
+body.writing.as-list #orbit,
+body.writing.as-list #card {
+    display: none;
+}
+
+body.writing.as-list #orb-container {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: 180px;
+    height: 180px;
+    margin: 64px auto 8px;
+}
+
+body.writing.as-list .corner.legend,
+body.writing.as-list .corner.toggle {
+    position: static;
+}
+
+body.writing.as-list .corner.legend {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.6em 1.6em;
+    margin: 24px 8vw 0;
+}
+
+body.writing.as-list .corner.toggle {
+    display: block;
+    margin: 14px auto 0;
+}
+
+body.writing.as-list #list {
+    display: block;
+}
+
+@media (max-width: 760px) {
+    .writing .corner.home {
+        left: 8vw;
+    }
+
+    .writing .corner.title {
+        right: 8vw;
+    }
+
+    body.writing.as-list .corner.toggle {
+        display: none;
+    }
+}

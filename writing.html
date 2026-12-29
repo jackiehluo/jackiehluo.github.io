@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>jackie luo / writing</title>
+    <meta name="description" content="essays, travel letters, pieces published elsewhere, and talks by jackie luo." />
+    <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg" />
+    <link rel="stylesheet" href="https://use.typekit.net/oud1bnu.css">
+    <link rel="stylesheet" type="text/css" href="/static/css/style.css" />
+    <link rel="stylesheet" type="text/css" href="/static/css/writing.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.min.js"
+        }
+      }
+    </script>
+    <link rel="modulepreload" href="https://unpkg.com/three@0.160.0/build/three.module.min.js" />
+    <link rel="modulepreload" href="/static/js/orb.js" />
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-NSXDZRC303"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-NSXDZRC303");
+    </script>
+  </head>
+
+  <body class="writing">
+    <main id="sky">
+      <svg id="rings" aria-hidden="true"></svg>
+      <div id="orb-container" aria-hidden="true"></div>
+      <nav id="orbit" aria-label="writing"></nav>
+      <div id="card" aria-hidden="true"></div>
+
+      <a class="corner home" href="/">jackie luo</a>
+      <div class="corner title">
+        <h1>writing</h1>
+        <p class="hint">recent near the center, older further out</p>
+      </div>
+      <ul class="corner legend" aria-label="legend"></ul>
+      <button class="corner toggle" id="toggle" type="button">view as list</button>
+    </main>
+
+    <section id="list" aria-label="writing, by year"></section>
+
+    <script type="module" src="/static/js/writing.js"></script>
+    <script type="module" src="/static/js/orb.js"></script>
+  </body>
+</html>
