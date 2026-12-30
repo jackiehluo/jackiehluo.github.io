@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import hashlib
 import html
 import json
 import re
@@ -173,7 +174,7 @@ HEAD = """<!DOCTYPE html>
     <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title="the dream machine" href="{publication}/feed" />
     <link rel="stylesheet" href="https://use.typekit.net/oud1bnu.css" />
-    <link rel="stylesheet" type="text/css" href="/static/css/writing.css" />
+    <link rel="stylesheet" type="text/css" href="{stylesheet}" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-NSXDZRC303"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -197,9 +198,14 @@ SUBSCRIBE = """    <section class="subscribe" id="subscribe">
         <input id="subscribe-email" type="email" name="email" placeholder="your email" autocomplete="email" required />
         <button type="submit">subscribe</button>
       </form>
-      <script src="/static/js/subscribe.js" defer></script>
+      <script src="{script}" defer></script>
     </section>
 """
+
+
+def versioned(path):
+    digest = hashlib.sha1((ROOT / path.lstrip("/")).read_bytes()).hexdigest()[:8]
+    return f"{path}?v={digest}"
 
 
 def head(**fields):
@@ -209,6 +215,7 @@ def head(**fields):
         og_image=og_image,
         card="summary_large_image" if image else "summary",
         publication=PUBLICATION,
+        stylesheet=versioned("/static/css/writing.css"),
         **fields,
     )
 
@@ -284,7 +291,7 @@ def render_post(piece, newer, older):
         + f'      <div class="body">\n{piece["body"]}\n      </div>\n'
         + responses(piece)
         + "    </article>\n"
-        + SUBSCRIBE.format(publication=PUBLICATION, publication_id=PUBLICATION_ID)
+        + SUBSCRIBE.format(publication=PUBLICATION, publication_id=PUBLICATION_ID, script=versioned("/static/js/subscribe.js"))
         + neighbors
         + "  </body>\n</html>\n"
     )
@@ -319,7 +326,7 @@ def render_index(pieces):
         + "    <main>\n"
         + "\n".join(rows)
         + "\n    </main>\n"
-        + SUBSCRIBE.format(publication=PUBLICATION, publication_id=PUBLICATION_ID)
+        + SUBSCRIBE.format(publication=PUBLICATION, publication_id=PUBLICATION_ID, script=versioned("/static/js/subscribe.js"))
         + "  </body>\n</html>\n"
     )
 
