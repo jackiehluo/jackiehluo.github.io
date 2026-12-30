@@ -270,17 +270,6 @@ article .meta a:hover {
     line-height: 1.35;
 }
 
-.body .track::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 2px;
-    width: calc(var(--progress, 0) * 100%);
-    background: var(--ink);
-    transition: width 0.25s linear;
-}
-
 .body .track .art {
     width: 56px;
     height: 56px;
@@ -345,13 +334,8 @@ article .meta a:hover {
     fill: currentColor;
 }
 
-.body .track .pause-icon,
-.body .track.playing .play-icon {
-    display: none;
-}
-
-.body .track.playing .pause-icon {
-    display: block;
+.body .track.loading .play {
+    opacity: 0.5;
 }
 
 .body .track-embed {

@@ -1,4 +1,3 @@
-let current = null;
 let spotifyApi = null;
 
 function loadSpotifyApi() {
@@ -15,13 +14,13 @@ function loadSpotifyApi() {
 }
 
 async function swapInSpotify(track) {
-  stop(track);
+  track.classList.add("loading");
   const api = await loadSpotifyApi();
   const holder = document.createElement("div");
   track.replaceWith(holder);
   api.createController(
     holder,
-    { uri: `spotify:track:${track.dataset.track}`, width: "100%", height: 80 },
+    { uri: `spotify:track:${track.dataset.track}`, width: "100%", height: 80, theme: "dark" },
     (controller) => {
       controller.iframeElement.classList.add("track-embed");
       controller.addListener("ready", () => controller.play());
@@ -29,36 +28,7 @@ async function swapInSpotify(track) {
   );
 }
 
-function stop(track) {
-  track.classList.remove("playing");
-  track.audio?.pause();
-}
-
-function play(track) {
-  if (!track.audio) {
-    track.audio = new Audio(track.dataset.preview);
-    track.audio.addEventListener("timeupdate", () => {
-      const { currentTime, duration } = track.audio;
-      track.style.setProperty("--progress", duration ? currentTime / duration : 0);
-    });
-    track.audio.addEventListener("ended", () => {
-      stop(track);
-      track.style.setProperty("--progress", 0);
-    });
-    track.audio.addEventListener("error", () => swapInSpotify(track));
-  }
-  if (current && current !== track) stop(current);
-  current = track;
-  track.classList.add("playing");
-  track.audio.play().catch((error) => {
-    if (error.name !== "AbortError") swapInSpotify(track);
-  });
-}
-
 document.querySelectorAll(".track[data-track]").forEach((track) => {
-  track.querySelector(".play").addEventListener("click", () => {
-    if (!track.dataset.preview) return swapInSpotify(track);
-    if (track.classList.contains("playing")) return stop(track);
-    play(track);
-  });
+  track.addEventListener("pointerenter", loadSpotifyApi, { once: true });
+  track.querySelector(".play").addEventListener("click", () => swapInSpotify(track), { once: true });
 });

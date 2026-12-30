@@ -69,7 +69,7 @@ def convert_image(match):
 
 TRACKS = {}
 
-PLAY = '<svg class="icon play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><svg class="icon pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'
+PLAY = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>'
 
 
 def spotify_track(track_id):
@@ -85,7 +85,6 @@ def spotify_track(track_id):
             "title": entity.get("name") or entity.get("title"),
             "artists": ", ".join(a["name"] for a in entity.get("artists", [])),
             "image": art,
-            "preview": (entity.get("audioPreview") or {}).get("url"),
         }
     return TRACKS[track_id]
 
@@ -102,9 +101,8 @@ def convert_spotify(match):
     artists = meta.get("subtitle") or track["artists"]
     image = track["image"] or meta.get("image")
     url = f"https://open.spotify.com/track/{track_id}"
-    preview = f' data-preview="{esc(track["preview"])}"' if track["preview"] else ""
     return (
-        f'<figure class="track" data-track="{track_id}"{preview}>'
+        f'<figure class="track" data-track="{track_id}">'
         f'<img class="art" src="{esc(image)}" alt="" loading="lazy">'
         f'<span class="info"><span class="title">{esc(title)}</span><span class="by">{esc(artists)}</span></span>'
         f'<button class="play" type="button" aria-label="play {esc(title)}">{PLAY}</button>'
