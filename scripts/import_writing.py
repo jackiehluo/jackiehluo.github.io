@@ -67,47 +67,17 @@ def convert_image(match):
     return out + "</figure>"
 
 
-TRACKS = {}
-
-PLAY = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>'
-
-
-def spotify_track(track_id):
-    if track_id not in TRACKS:
-        request = urllib.request.Request(f"https://open.spotify.com/embed/track/{track_id}", headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(request, timeout=30) as response:
-            page = response.read().decode()
-        data = json.loads(re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', page, re.S).group(1))
-        entity = data["props"]["pageProps"]["state"]["data"]["entity"]
-        images = sorted(entity.get("visualIdentity", {}).get("image", []), key=lambda i: i.get("maxWidth", 0))
-        art = next((i["url"] for i in images if i.get("maxWidth", 0) >= 300), images[-1]["url"] if images else None)
-        TRACKS[track_id] = {
-            "title": entity.get("name") or entity.get("title"),
-            "artists": ", ".join(a["name"] for a in entity.get("artists", [])),
-            "image": art,
-        }
-    return TRACKS[track_id]
-
-
 def convert_spotify(match):
     tag = match.group(0)
     meta = attrs_of(tag)
     found = re.search(r"/track/(\w+)", meta.get("url") or "") or re.search(r"/track/(\w+)", tag)
     if not found:
         return ""
-    track_id = found.group(1)
-    track = spotify_track(track_id)
-    title = meta.get("title") or track["title"]
-    artists = meta.get("subtitle") or track["artists"]
-    image = track["image"] or meta.get("image")
-    url = f"https://open.spotify.com/track/{track_id}"
+    label = " by ".join(x for x in (meta.get("title"), meta.get("subtitle")) if x) or "song"
     return (
-        f'<figure class="track" data-track="{track_id}">'
-        f'<img class="art" src="{esc(image)}" alt="" loading="lazy">'
-        f'<span class="info"><span class="title">{esc(title)}</span><span class="by">{esc(artists)}</span></span>'
-        f'<button class="play" type="button" aria-label="play {esc(title)}">{PLAY}</button>'
-        f'<a class="open" href="{url}" target="_blank" aria-label="open {esc(title)} in spotify">spotify ↗</a>'
-        '</figure>'
+        f'<iframe class="track-embed" src="https://open.spotify.com/embed/track/{found.group(1)}?theme=0" '
+        f'width="100%" height="80" title="Spotify: {esc(label)}" loading="lazy" '
+        'allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>'
     )
 
 
@@ -312,7 +282,6 @@ def render_post(piece, newer, older):
         + "    </article>\n"
         + SUBSCRIBE.format(publication=PUBLICATION)
         + neighbors
-        + '    <script src="/static/js/track.js" defer></script>\n'
         + "  </body>\n</html>\n"
     )
 
