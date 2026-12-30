@@ -14,8 +14,8 @@ rm -f "$out/$id"-*.jpg
 
 for size in "848x" "1456x" "3200x3200"; do
   tmp=$(mktemp --suffix=.jpg)
-  convert "$original[0]" -auto-orient -colorspace sRGB -resize "${size}>" \
-    -strip -interlace Plane -sampling-factor 4:2:0 -quality 82 "$tmp"
+  convert "$original[0]" -auto-orient -resize "${size}>" \
+    +profile "!icc,*" -interlace Plane -sampling-factor 4:2:0 -quality 82 "$tmp"
   dims=$(identify -format '%wx%h' "$tmp")
   mv "$tmp" "$out/$id-$dims.jpg"
   chmod 644 "$out/$id-$dims.jpg"
