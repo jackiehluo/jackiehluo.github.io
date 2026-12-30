@@ -293,6 +293,7 @@ def render_post(piece, newer, older):
         + "    </article>\n"
         + SUBSCRIBE.format(publication=PUBLICATION, publication_id=PUBLICATION_ID, script=versioned("/static/js/subscribe.js"))
         + neighbors
+        + f'    <script src="{versioned("/static/js/viewer.js")}" defer></script>\n'
         + "  </body>\n</html>\n"
     )
 

@@ -550,3 +550,171 @@ article .meta a:hover {
     stroke-width: 1.5;
     stroke-linejoin: round;
 }
+
+.body figure > img[role="button"] {
+    cursor: zoom-in;
+}
+
+.body figure > img[role="button"]:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 4px;
+}
+
+html.viewing {
+    overflow: hidden;
+}
+
+.viewer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    cursor: zoom-out;
+    overscroll-behavior: contain;
+    outline: none;
+}
+
+.viewer[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: viewer-in 0.2s ease-out;
+}
+
+.viewer::backdrop {
+    background: #ffffff;
+}
+
+.viewer figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    padding: 3.5rem 4.5rem;
+}
+
+.viewer img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: calc(100vw - 9rem);
+    max-height: calc(100vh - 7rem);
+    max-height: calc(100dvh - 7rem);
+    object-fit: contain;
+    background: var(--wash);
+}
+
+.viewer figure:has(figcaption:not([hidden])) img {
+    max-height: calc(100vh - 10rem);
+    max-height: calc(100dvh - 10rem);
+}
+
+.viewer figcaption {
+    max-width: var(--measure);
+    margin-top: 1rem;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--soft);
+    text-align: center;
+    text-wrap: balance;
+    cursor: auto;
+}
+
+.viewer .count {
+    position: absolute;
+    top: 17.5px;
+    left: 17.5px;
+    margin: 0;
+    font-size: 10px;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+}
+
+.viewer button {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #777777;
+    font: 700 16px "pliego", Georgia, serif;
+    cursor: pointer;
+}
+
+.viewer button:hover,
+.viewer button:focus-visible {
+    color: var(--ink);
+}
+
+.viewer button:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: -6px;
+}
+
+.viewer .close {
+    top: 3px;
+    right: 5px;
+    font-size: 22px;
+    font-weight: 300;
+}
+
+.viewer .step {
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.viewer .previous {
+    left: 1rem;
+}
+
+.viewer .next {
+    right: 1rem;
+}
+
+.viewer.single .count,
+.viewer.single .step {
+    display: none;
+}
+
+@keyframes viewer-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .viewer figure {
+        padding: 3rem 0;
+    }
+
+    .viewer img {
+        max-width: 100vw;
+    }
+
+    .viewer figcaption {
+        padding: 0 1.5rem;
+    }
+
+    .viewer .step {
+        top: auto;
+        bottom: 0.25rem;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .viewer[open] {
+        animation: none;
+    }
+}
