@@ -15,6 +15,7 @@ SITE = "https://jackieluo.com"
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "writing"
 ELSEWHERE = Path(__file__).resolve().parent / "elsewhere.json"
+PHOTOS = ROOT / "static" / "img" / "writing"
 UNLABELED_VENUES = {None, "medium"}
 ELSEWHERE_URLS = {e["url"]: e["slug"] for e in json.loads(ELSEWHERE.read_text())}
 
@@ -50,21 +51,45 @@ def esc(text):
     return html.escape(text or "", quote=True)
 
 
+def local_photo(src):
+    found = re.search(r"images%2F([0-9a-f-]{36})|images/([0-9a-f-]{36})", src)
+    if not found:
+        return None
+    copies = []
+    for path in PHOTOS.glob(f"{found.group(1) or found.group(2)}-*.jpg"):
+        width, height = map(int, re.search(r"-(\d+)x(\d+)\.jpg$", path.name).groups())
+        copies.append((width, height, f"/static/img/writing/{path.name}"))
+    return sorted(copies) or None
+
+
+def image_tag(src, srcset, width, height, alt):
+    sizes = ' sizes="(max-width: 720px) 100vw, 680px"'
+    copies = local_photo(src)
+    if copies:
+        width, height, full = copies[-1]
+        inline = [c for c in copies if c[0] <= 1456] or copies[:1]
+        srcset = ", ".join(f"{url} {w}w" for w, _, url in inline)
+        return (
+            f'<img src="{inline[-1][2]}" srcset="{srcset}"{sizes} data-full="{full}" '
+            f'width="{width}" height="{height}" alt="{alt}" loading="lazy" decoding="async">'
+        )
+    dims = f' width="{width}" height="{height}"' if width and height else ""
+    responsive = f' srcset="{srcset}"{sizes}' if srcset else ""
+    return f'<img src="{esc(src)}"{responsive}{dims} alt="{alt}" loading="lazy" decoding="async">'
+
+
 def convert_image(match):
     block = match.group(0)
     img = re.search(r"<img [^>]*>", block).group(0)
     meta = attrs_of(img)
     src = html.unescape(re.search(r' src="([^"]*)"', img).group(1))
     srcset = re.search(r' srcset="([^"]*)"', img)
-    width, height = meta.get("width"), meta.get("height")
     caption = re.search(r"<figcaption[^>]*>(.*?)</figcaption>", block, re.S)
-    dims = f' width="{width}" height="{height}"' if width and height else ""
-    sizes = f' srcset="{srcset.group(1)}" sizes="(max-width: 720px) 100vw, 680px"' if srcset else ""
     alt = esc(meta.get("alt") or "")
     wide = " wide" if "sizing-large" in img or "sizing-fullscreen" in img else ""
-    out = (
-        f'<figure class="image{wide}"><img src="{esc(src)}"{sizes}{dims} alt="{alt}" loading="lazy" decoding="async">'
-    )
+    tag = image_tag(src, srcset and srcset.group(1), meta.get("width"), meta.get("height"), alt)
+    out = f'<figure class="image{wide}">{tag}'
+
     if caption and caption.group(1).strip():
         out += f"<figcaption>{caption.group(1).strip()}</figcaption>"
     return out + "</figure>"

@@ -2,8 +2,8 @@ const FULL_WIDTH = 3840;
 
 const images = [...document.querySelectorAll(".body figure > img")];
 
-function fullSize(src) {
-  return src
+function fullSize(img) {
+  return img.dataset.full || img.src
     .replace(/\/image\/fetch\/([^/]*?)w_\d+/, `/image/fetch/$1w_${FULL_WIDTH}`)
     .replace(/resize:fit:\d+/, `resize:fit:${FULL_WIDTH}`);
 }
@@ -43,7 +43,7 @@ if (images.length) {
     index = (i + images.length) % images.length;
     const img = images[index];
     const preview = img.currentSrc || img.src;
-    const full = fullSize(img.src);
+    const full = fullSize(img);
     shown.src = preview;
     shown.alt = img.alt;
     shown.width = img.naturalWidth || img.width;
@@ -59,7 +59,7 @@ if (images.length) {
       loader.src = full;
     }
     [images[index - 1], images[index + 1]].forEach((neighbor) => {
-      if (neighbor) new Image().src = fullSize(neighbor.src);
+      if (neighbor) new Image().src = fullSize(neighbor);
     });
   }
 
