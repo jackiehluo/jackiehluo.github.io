@@ -216,9 +216,14 @@ def head(**fields):
     )
 
 
-def nav():
-    return """    <nav class="crumbs">
-      <a href="/">jackie luo</a><span aria-hidden="true">/</span><a href="/writing/">writing</a>
+INDEX_NAV = """    <nav class="corners">
+      <a href="/">jackie luo</a>
+      <a href="#subscribe">subscribe</a>
+    </nav>
+"""
+
+PIECE_NAV = """    <nav class="back">
+      <a href="/writing/" aria-label="back to writing">←</a>
     </nav>
 """
 
@@ -272,7 +277,7 @@ def render_post(piece, newer, older):
             image=piece.get("image"),
         )
         + '  <body class="piece">\n'
-        + nav()
+        + PIECE_NAV
         + "    <article>\n"
         + "      <header>\n"
         + f"        <h1>{esc(piece['title'])}</h1>\n"
@@ -313,7 +318,7 @@ def render_index(pieces):
             og_type="website",
         )
         + '  <body class="archive">\n'
-        + nav()
+        + INDEX_NAV
         + "    <main>\n"
         + "\n".join(rows)
         + "\n    </main>\n"
