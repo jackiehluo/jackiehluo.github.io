@@ -13,6 +13,7 @@ SITE = "https://jackieluo.com"
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "writing"
 ELSEWHERE = Path(__file__).resolve().parent / "elsewhere.json"
+ELSEWHERE_URLS = {e["url"]: e["slug"] for e in json.loads(ELSEWHERE.read_text())}
 
 
 def fetch_json(url):
@@ -66,16 +67,49 @@ def convert_image(match):
     return out + "</figure>"
 
 
+TRACKS = {}
+
+PLAY = '<svg class="icon play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><svg class="icon pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'
+
+
+def spotify_track(track_id):
+    if track_id not in TRACKS:
+        request = urllib.request.Request(f"https://open.spotify.com/embed/track/{track_id}", headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(request, timeout=30) as response:
+            page = response.read().decode()
+        data = json.loads(re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', page, re.S).group(1))
+        entity = data["props"]["pageProps"]["state"]["data"]["entity"]
+        images = sorted(entity.get("visualIdentity", {}).get("image", []), key=lambda i: i.get("maxWidth", 0))
+        art = next((i["url"] for i in images if i.get("maxWidth", 0) >= 300), images[-1]["url"] if images else None)
+        TRACKS[track_id] = {
+            "title": entity.get("name") or entity.get("title"),
+            "artists": ", ".join(a["name"] for a in entity.get("artists", [])),
+            "image": art,
+            "preview": (entity.get("audioPreview") or {}).get("url"),
+        }
+    return TRACKS[track_id]
+
+
 def convert_spotify(match):
-    meta = attrs_of(match.group(0))
-    title, subtitle, url, image = meta.get("title"), meta.get("subtitle"), meta.get("url"), meta.get("image")
-    if not url:
+    tag = match.group(0)
+    meta = attrs_of(tag)
+    found = re.search(r"/track/(\w+)", meta.get("url") or "") or re.search(r"/track/(\w+)", tag)
+    if not found:
         return ""
-    art = f'<img class="art" src="{esc(image)}" alt="" loading="lazy">' if image else ""
-    by = f'<span class="by">{esc(subtitle)}</span>' if subtitle else ""
+    track_id = found.group(1)
+    track = spotify_track(track_id)
+    title = meta.get("title") or track["title"]
+    artists = meta.get("subtitle") or track["artists"]
+    image = track["image"] or meta.get("image")
+    url = f"https://open.spotify.com/track/{track_id}"
+    preview = f' data-preview="{esc(track["preview"])}"' if track["preview"] else ""
     return (
-        f'<p class="listen"><a href="{esc(url)}" target="_blank">{art}'
-        f'<span class="note" aria-hidden="true">♪</span><span class="track"><span class="title">{esc(title)}</span>{by}</span></a></p>'
+        f'<figure class="track" data-track="{track_id}"{preview}>'
+        f'<img class="art" src="{esc(image)}" alt="" loading="lazy">'
+        f'<span class="info"><span class="title">{esc(title)}</span><span class="by">{esc(artists)}</span></span>'
+        f'<button class="play" type="button" aria-label="play {esc(title)}">{PLAY}</button>'
+        f'<a class="open" href="{url}" target="_blank" aria-label="open {esc(title)} in spotify">spotify ↗</a>'
+        '</figure>'
     )
 
 
@@ -113,6 +147,9 @@ def convert_digest(match, slugs):
 
 
 def local_link(url, slugs):
+    hosted = ELSEWHERE_URLS.get(url.split("?")[0])
+    if hosted:
+        return f"/writing/{hosted}/"
     match = re.match(r"https?://(?:open\.substack\.com/pub/thedreammachine|(?:%s))/p/([\w-]+)" % "|".join(
         re.escape(h) for h in PUBLICATION_HOSTS), url)
     if match and match.group(1) in slugs:
@@ -277,6 +314,7 @@ def render_post(piece, newer, older):
         + "    </article>\n"
         + SUBSCRIBE.format(publication=PUBLICATION)
         + neighbors
+        + '    <script src="/static/js/track.js" defer></script>\n'
         + "  </body>\n</html>\n"
     )
 

@@ -256,51 +256,108 @@ article .meta a:hover {
     text-wrap: balance;
 }
 
-.body .listen {
-    margin: 1.6em 0;
-    font-size: 14px;
-    line-height: 1.5;
-}
-
-.body .listen a {
-    display: inline-flex;
+.body .track {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
     align-items: center;
-    gap: 0.75em;
-    max-width: 100%;
-    padding: 0.6em 1em;
-    border-radius: 10px;
+    gap: 0 1rem;
+    margin: 2em 0;
+    padding: 0.75rem 0.9rem 0.75rem 0.75rem;
+    border-radius: 12px;
     background: var(--wash);
-    text-decoration: none;
-    font-weight: 400;
+    overflow: hidden;
+    line-height: 1.35;
 }
 
-.body .listen a:hover {
-    background: #efede9;
+.body .track::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: calc(var(--progress, 0) * 100%);
+    background: var(--ink);
+    transition: width 0.25s linear;
 }
 
-.body .listen .art {
-    width: 44px;
-    height: 44px;
-    margin: -0.15em 0 -0.15em -0.4em;
-    border-radius: 4px;
+.body .track .art {
+    width: 56px;
+    height: 56px;
+    border-radius: 6px;
     object-fit: cover;
-    flex: none;
 }
 
-.body .listen .note {
-    display: none;
-    color: var(--soft);
-}
-
-.body .listen .track {
+.body .track .info {
     display: flex;
     flex-direction: column;
     min-width: 0;
 }
 
-.body .listen .by {
+.body .track .title {
+    font-size: 15px;
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.body .track .by {
+    font-size: 13px;
     color: var(--soft);
-    font-weight: 300;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.body .track .open {
+    font-size: 12px;
+    color: var(--soft);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+}
+
+.body .track .open:hover {
+    color: var(--ink);
+}
+
+.body .track .play {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #ffffff;
+    cursor: pointer;
+    transition: transform 0.15s;
+}
+
+.body .track .play:hover {
+    transform: scale(1.06);
+}
+
+.body .track .icon {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+.body .track .pause-icon,
+.body .track.playing .play-icon {
+    display: none;
+}
+
+.body .track.playing .pause-icon {
+    display: block;
+}
+
+.body .track-embed {
+    display: block;
+    margin: 2em 0;
+    border-radius: 12px;
 }
 
 .body .related {
@@ -509,12 +566,13 @@ article .meta a:hover {
         line-height: 1.55;
     }
 
-    .body .listen .art {
-        display: none;
+    .body .track {
+        grid-template-columns: 1fr auto auto;
+        padding-left: 1rem;
     }
 
-    .body .listen .note {
-        display: inline;
+    .body .track .art {
+        display: none;
     }
 
     .body figure.wide {
@@ -567,8 +625,4 @@ article .meta a:hover {
     stroke: var(--soft);
     stroke-width: 1.5;
     stroke-linejoin: round;
-}
-
-.body .listen a:not(:has(.art)) .note {
-    display: inline;
 }
