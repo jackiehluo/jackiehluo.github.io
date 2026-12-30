@@ -68,13 +68,15 @@ def convert_image(match):
 
 def convert_spotify(match):
     meta = attrs_of(match.group(0))
-    title, subtitle, url = meta.get("title"), meta.get("subtitle"), meta.get("url")
+    title, subtitle, url, image = meta.get("title"), meta.get("subtitle"), meta.get("url"), meta.get("image")
     if not url:
         return ""
-    label = esc(title)
-    if subtitle:
-        label += f' <span class="by">{esc(subtitle)}</span>'
-    return f'<p class="listen"><a href="{esc(url)}" target="_blank"><span class="note" aria-hidden="true">♪</span> {label}</a></p>'
+    art = f'<img class="art" src="{esc(image)}" alt="" loading="lazy">' if image else ""
+    by = f'<span class="by">{esc(subtitle)}</span>' if subtitle else ""
+    return (
+        f'<p class="listen"><a href="{esc(url)}" target="_blank">{art}'
+        f'<span class="note" aria-hidden="true">♪</span><span class="track"><span class="title">{esc(title)}</span>{by}</span></a></p>'
+    )
 
 
 def convert_tweet(match):
@@ -214,24 +216,33 @@ def nav():
 """
 
 
-def responses(post):
-    url = esc(post["canonical_url"])
-    likes = post.get("reaction_count") or 0
-    comments = post.get("comment_count") or 0
-    comment_label = f"{comments} comment{'s' if comments != 1 else ''}" if comments else "leave a comment"
+HEART = '<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>'
+BUBBLE = '<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>'
+
+
+def responses(piece):
+    if piece["venue"] is not None:
+        return ""
+    url = esc(piece["url"])
     return (
         '      <footer class="responses">\n'
-        f'        <a href="{url}" target="_blank"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>'
-        f'{likes if likes else "like"}<span class="visually-hidden"> likes on substack</span></a>\n'
-        f'        <a href="{url}/comments" target="_blank"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>{comment_label}</a>\n'
+        f'        <a href="{url}" target="_blank">{HEART}like</a>\n'
+        f'        <a href="{url}/comments" target="_blank">{BUBBLE}comment</a>\n'
         "      </footer>\n"
     )
 
 
-def render_post(post, newer, older, slugs):
-    title = post["title"]
-    subtitle = post.get("subtitle") or ""
-    body = convert_body(post["body_html"], slugs)
+def meta_line(piece):
+    date = f'<time datetime="{piece["date"]}">{long_date(piece["date"])}</time>'
+    if piece["venue"] is None:
+        return f'        <p class="meta">{date}</p>\n'
+    return (
+        f'        <p class="meta">{date}<span aria-hidden="true">·</span>'
+        f'originally in <a href="{esc(piece["url"])}" target="_blank">{esc(piece["venue"])} ↗</a></p>\n'
+    )
+
+
+def render_post(piece, newer, older):
     neighbors = ""
     if newer or older:
         neighbors = '    <nav class="neighbors">\n'
@@ -246,24 +257,23 @@ def render_post(post, newer, older, slugs):
         neighbors += "    </nav>\n"
     return (
         head(
-            title=f"{esc(title)} / jackie luo",
-            og_title=esc(title),
-            description=esc(subtitle or post.get("description") or ""),
-            canonical=f"{SITE}/writing/{post['slug']}/",
+            title=f"{esc(piece['title'])} / jackie luo",
+            og_title=esc(piece["title"]),
+            description=esc(piece["subtitle"]),
+            canonical=f"{SITE}/writing/{piece['slug']}/",
             og_type="article",
-            image=post.get("cover_image"),
+            image=piece.get("image"),
         )
         + '  <body class="piece">\n'
         + nav()
         + "    <article>\n"
         + "      <header>\n"
-        + f"        <h1>{esc(title)}</h1>\n"
-        + (f'        <p class="subtitle">{esc(subtitle)}</p>\n' if subtitle else "")
-        + f'        <p class="meta"><time datetime="{post["post_date"][:10]}">{long_date(post["post_date"])}</time>'
-        + f'<span aria-hidden="true">·</span><a href="{esc(post["canonical_url"])}" target="_blank">the dream machine</a></p>\n'
+        + f"        <h1>{esc(piece['title'])}</h1>\n"
+        + (f'        <p class="subtitle">{esc(piece["subtitle"])}</p>\n' if piece["subtitle"] else "")
+        + meta_line(piece)
         + "      </header>\n"
-        + f'      <div class="body">\n{body}\n      </div>\n'
-        + responses(post)
+        + f'      <div class="body">\n{piece["body"]}\n      </div>\n'
+        + responses(piece)
         + "    </article>\n"
         + SUBSCRIBE.format(publication=PUBLICATION)
         + neighbors
@@ -271,35 +281,20 @@ def render_post(post, newer, older, slugs):
     )
 
 
-def render_index(posts, elsewhere):
-    entries = [
-        {
-            "date": p["post_date"][:10],
-            "title": p["title"],
-            "subtitle": p.get("subtitle") or "",
-            "href": f"/writing/{p['slug']}/",
-            "venue": None,
-        }
-        for p in posts
-    ] + [
-        {"date": e["date"], "title": e["title"], "subtitle": "", "href": e["url"], "venue": e["venue"]}
-        for e in elsewhere
-    ]
-    entries.sort(key=lambda e: e["date"], reverse=True)
+def render_index(pieces):
     rows = []
     year = None
-    for e in entries:
-        if e["date"][:4] != year:
+    for p in pieces:
+        if p["date"][:4] != year:
             if year:
                 rows.append("        </ol>\n      </section>")
-            year = e["date"][:4]
+            year = p["date"][:4]
             rows.append(f'      <section class="year">\n        <h2>{year}</h2>\n        <ol>')
-        target = ' target="_blank"' if e["venue"] else ""
-        venue = f'<span class="venue">{esc(e["venue"])} ↗</span>' if e["venue"] else ""
-        subtitle = f'<span class="sub">{esc(e["subtitle"])}</span>' if e["subtitle"] else ""
+        venue = f'<span class="venue">{esc(p["venue"])}</span>' if p["venue"] else ""
+        subtitle = f'<span class="sub">{esc(p["subtitle"])}</span>' if p["subtitle"] else ""
         rows.append(
-            f'          <li><a href="{esc(e["href"])}"{target}><time datetime="{e["date"]}">{short_date(e["date"])}</time>'
-            f'<span class="name">{esc(e["title"])}{venue}</span>{subtitle}</a></li>'
+            f'          <li><a href="/writing/{p["slug"]}/"><time datetime="{p["date"]}">{short_date(p["date"])}</time>'
+            f'<span class="name">{esc(p["title"])}{venue}</span>{subtitle}</a></li>'
         )
     rows.append("        </ol>\n      </section>")
     return (
@@ -320,19 +315,44 @@ def render_index(posts, elsewhere):
     )
 
 
-def main():
-    posts = sorted(fetch_posts(), key=lambda p: p["post_date"], reverse=True)
-    elsewhere = json.loads(ELSEWHERE.read_text())
+def substack_pieces():
+    posts = fetch_posts()
     slugs = {p["slug"] for p in posts}
+    return [
+        {
+            "slug": p["slug"],
+            "title": p["title"],
+            "subtitle": p.get("subtitle") or p.get("description") or "",
+            "date": p["post_date"][:10],
+            "body": convert_body(p["body_html"], slugs),
+            "url": p["canonical_url"],
+            "venue": None,
+            "image": p.get("cover_image"),
+        }
+        for p in posts
+    ]
+
+
+def elsewhere_pieces():
+    pieces = []
+    for e in json.loads(ELSEWHERE.read_text()):
+        body = (ELSEWHERE.parent / "elsewhere" / f"{e['slug']}.html").read_text().strip()
+        image = re.search(r'<img src="([^"]*)"', body)
+        pieces.append({**e, "body": rewrite_links(body, set()), "image": image.group(1) if image else None})
+    return pieces
+
+
+def main():
+    pieces = sorted(substack_pieces() + elsewhere_pieces(), key=lambda p: p["date"], reverse=True)
     OUT.mkdir(exist_ok=True)
-    for i, post in enumerate(posts):
-        newer = posts[i - 1] if i > 0 else None
-        older = posts[i + 1] if i + 1 < len(posts) else None
-        page = OUT / post["slug"] / "index.html"
+    for i, piece in enumerate(pieces):
+        newer = pieces[i - 1] if i > 0 else None
+        older = pieces[i + 1] if i + 1 < len(pieces) else None
+        page = OUT / piece["slug"] / "index.html"
         page.parent.mkdir(exist_ok=True)
-        page.write_text(render_post(post, newer, older, slugs))
-    (OUT / "index.html").write_text(render_index(posts, elsewhere))
-    print(f"wrote {len(posts)} pieces and the index to {OUT.relative_to(ROOT)}/", file=sys.stderr)
+        page.write_text(render_post(piece, newer, older))
+    (OUT / "index.html").write_text(render_index(pieces))
+    print(f"wrote {len(pieces)} pieces and the index to {OUT.relative_to(ROOT)}/", file=sys.stderr)
 
 
 if __name__ == "__main__":

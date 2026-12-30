@@ -113,6 +113,7 @@ article .meta span {
 
 article .meta a {
     text-decoration: none;
+    color: var(--ink);
 }
 
 article .meta a:hover {
@@ -120,8 +121,8 @@ article .meta a:hover {
 }
 
 .body {
-    font-size: 1.2rem;
-    line-height: 1.7;
+    font-size: 1.0625rem;
+    line-height: 1.6;
     font-weight: 300;
     hanging-punctuation: first;
 }
@@ -129,7 +130,7 @@ article .meta a:hover {
 .body p,
 .body ul,
 .body ol {
-    margin: 0 0 1.35em;
+    margin: 0 0 1.2em;
     text-wrap: pretty;
 }
 
@@ -262,7 +263,10 @@ article .meta a:hover {
 }
 
 .body .listen a {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75em;
+    max-width: 100%;
     padding: 0.6em 1em;
     border-radius: 10px;
     background: var(--wash);
@@ -274,13 +278,27 @@ article .meta a:hover {
     background: #efede9;
 }
 
+.body .listen .art {
+    width: 44px;
+    height: 44px;
+    margin: -0.15em 0 -0.15em -0.4em;
+    border-radius: 4px;
+    object-fit: cover;
+    flex: none;
+}
+
 .body .listen .note {
-    margin-right: 0.4em;
+    display: none;
     color: var(--soft);
 }
 
+.body .listen .track {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
 .body .listen .by {
-    margin-left: 0.3em;
     color: var(--soft);
     font-weight: 300;
 }
@@ -487,8 +505,16 @@ article .meta a:hover {
     }
 
     .body {
-        font-size: 1.0625rem;
-        line-height: 1.6;
+        font-size: 1rem;
+        line-height: 1.55;
+    }
+
+    .body .listen .art {
+        display: none;
+    }
+
+    .body .listen .note {
+        display: inline;
     }
 
     .body figure.wide {
@@ -541,4 +567,8 @@ article .meta a:hover {
     stroke: var(--soft);
     stroke-width: 1.5;
     stroke-linejoin: round;
+}
+
+.body .listen a:not(:has(.art)) .note {
+    display: inline;
 }
