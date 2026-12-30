@@ -263,8 +263,8 @@ def responses(piece):
     url = esc(piece["url"])
     return (
         '      <footer class="responses">\n'
-        f'        <a href="{url}" target="_blank">{HEART}like</a>\n'
-        f'        <a href="{url}/comments" target="_blank">{BUBBLE}comment</a>\n'
+        f'        <a href="{url}" target="_blank" aria-label="like">{HEART}</a>\n'
+        f'        <a href="{url}/comments" target="_blank" aria-label="comment">{BUBBLE}</a>\n'
         "      </footer>\n"
     )
 
