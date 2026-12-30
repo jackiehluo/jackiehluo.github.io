@@ -14,6 +14,7 @@ SITE = "https://jackieluo.com"
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "writing"
 ELSEWHERE = Path(__file__).resolve().parent / "elsewhere.json"
+UNLABELED_VENUES = {None, "medium"}
 ELSEWHERE_URLS = {e["url"]: e["slug"] for e in json.loads(ELSEWHERE.read_text())}
 
 
@@ -298,7 +299,7 @@ def render_index(pieces):
                 rows.append("        </ol>\n      </section>")
             year = p["date"][:4]
             rows.append(f'      <section class="year">\n        <h2>{year}</h2>\n        <ol>')
-        venue = f'<span class="venue">{esc(p["venue"])}</span>' if p["venue"] else ""
+        venue = f'<span class="venue">{esc(p["venue"])}</span>' if p["venue"] not in UNLABELED_VENUES else ""
         subtitle = f'<span class="sub">{esc(p["subtitle"])}</span>' if p["subtitle"] else ""
         rows.append(
             f'          <li><a href="/writing/{p["slug"]}/"><time datetime="{p["date"]}">{display_date(p["date"])}</time>'
