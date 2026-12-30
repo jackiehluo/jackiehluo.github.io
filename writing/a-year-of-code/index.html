@@ -44,11 +44,12 @@
         <a href="https://thedreammachine.substack.com" target="_blank">the dream machine</a> is where i write about our minds, machines, and
         mythologies. get new essays by email.
       </p>
-      <div class="field">
-        <iframe src="https://thedreammachine.substack.com/embed?transparent=true" title="subscribe to the dream machine" scrolling="no"></iframe>
-        <span class="placeholder" aria-hidden="true">your email</span>
-        <span class="button" aria-hidden="true">subscribe</span>
-      </div>
+      <form action="https://thedreammachine.substack.com/api/v1/free?nojs=true" method="post" target="_blank">
+        <input type="hidden" name="landingPublicationId" value="63519" />
+        <label class="visually-hidden" for="subscribe-email">email address</label>
+        <input id="subscribe-email" type="email" name="email" placeholder="your email" autocomplete="email" required />
+        <button type="submit">subscribe</button>
+      </form>
       <script src="/static/js/subscribe.js" defer></script>
     </section>
     <nav class="neighbors">

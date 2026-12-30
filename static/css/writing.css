@@ -30,6 +30,15 @@ a {
     color: inherit;
 }
 
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
 .corners a {
     position: absolute;
     top: 17.5px;
@@ -315,71 +324,64 @@ article .meta a:hover {
     text-decoration: none;
 }
 
-.subscribe .field {
-    position: relative;
-    width: min(100%, 324px);
-    height: 38px;
+.subscribe form {
+    display: flex;
+    max-width: 24rem;
     margin: 0 auto;
+    border: 1px solid var(--ink);
     border-radius: 999px;
     overflow: hidden;
-    isolation: isolate;
 }
 
-.subscribe .field::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border: 1px solid var(--ink);
-    border-radius: inherit;
-    pointer-events: none;
-}
-
-.subscribe iframe {
-    display: block;
-    width: calc(100% + 26px);
-    height: 320px;
-    margin: -183.5px 0 0 -13px;
-    border: 0;
-    filter: grayscale(1) brightness(1.07);
-}
-
-.subscribe .placeholder,
-.subscribe .button {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    display: flex;
-    align-items: center;
+.subscribe input,
+.subscribe button {
+    font: inherit;
     font-size: 15px;
-    pointer-events: none;
+    color: var(--ink);
+    border: 0;
+    margin: 0;
+    background: transparent;
 }
 
-.subscribe .placeholder {
-    left: 0;
-    right: 110px;
-    padding-left: 1.1em;
-    background: #ffffff;
+.subscribe input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.75em 1.1em;
     font-weight: 300;
+    outline: none;
+}
+
+.subscribe input::placeholder {
     color: var(--faint);
 }
 
-.subscribe .field.active .placeholder {
-    display: none;
-}
-
-.subscribe .button {
-    right: 0;
-    width: 111px;
-    justify-content: center;
+.subscribe button {
+    padding: 0.75em 1.3em;
+    font-weight: 700;
     background: var(--ink);
     color: #ffffff;
-    font-weight: 700;
+    cursor: pointer;
 }
 
-@media (max-width: 321px) {
-    .subscribe iframe {
-        margin-top: -192.5px;
-    }
+.subscribe button:hover {
+    background: #000000;
+}
+
+.subscribe form:focus-within {
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+}
+
+.subscribe button:disabled {
+    cursor: default;
+    opacity: 0.7;
+}
+
+.subscribe .subscribed {
+    margin: 0;
+    padding: 0.75em 0;
+    border: 1px solid transparent;
+    font-size: 15px;
+    font-weight: 700;
 }
 
 .neighbors {

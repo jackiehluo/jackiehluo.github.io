@@ -8,6 +8,7 @@ from datetime import datetime
 from pathlib import Path
 
 PUBLICATION = "https://thedreammachine.substack.com"
+PUBLICATION_ID = 63519
 PUBLICATION_HOSTS = ("thedreammachine.substack.com", "jackie.substack.com")
 SITE = "https://jackieluo.com"
 ROOT = Path(__file__).resolve().parent.parent
@@ -189,11 +190,12 @@ SUBSCRIBE = """    <section class="subscribe" id="subscribe">
         <a href="{publication}" target="_blank">the dream machine</a> is where i write about our minds, machines, and
         mythologies. get new essays by email.
       </p>
-      <div class="field">
-        <iframe src="{publication}/embed?transparent=true" title="subscribe to the dream machine" scrolling="no"></iframe>
-        <span class="placeholder" aria-hidden="true">your email</span>
-        <span class="button" aria-hidden="true">subscribe</span>
-      </div>
+      <form action="{publication}/api/v1/free?nojs=true" method="post" target="_blank">
+        <input type="hidden" name="landingPublicationId" value="{publication_id}" />
+        <label class="visually-hidden" for="subscribe-email">email address</label>
+        <input id="subscribe-email" type="email" name="email" placeholder="your email" autocomplete="email" required />
+        <button type="submit">subscribe</button>
+      </form>
       <script src="/static/js/subscribe.js" defer></script>
     </section>
 """
@@ -281,7 +283,7 @@ def render_post(piece, newer, older):
         + f'      <div class="body">\n{piece["body"]}\n      </div>\n'
         + responses(piece)
         + "    </article>\n"
-        + SUBSCRIBE.format(publication=PUBLICATION)
+        + SUBSCRIBE.format(publication=PUBLICATION, publication_id=PUBLICATION_ID)
         + neighbors
         + "  </body>\n</html>\n"
     )
@@ -316,7 +318,7 @@ def render_index(pieces):
         + "    <main>\n"
         + "\n".join(rows)
         + "\n    </main>\n"
-        + SUBSCRIBE.format(publication=PUBLICATION)
+        + SUBSCRIBE.format(publication=PUBLICATION, publication_id=PUBLICATION_ID)
         + "  </body>\n</html>\n"
     )
 
