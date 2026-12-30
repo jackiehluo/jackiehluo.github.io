@@ -194,13 +194,7 @@ SUBSCRIBE = """    <section class="subscribe" id="subscribe">
         <a href="{publication}" target="_blank">the dream machine</a> is where i write about our minds, machines, and
         mythologies. get new essays by email.
       </p>
-      <form action="{publication}/api/v1/free?nojs=true" method="post" target="_blank">
-        <input type="hidden" name="source" value="embed" />
-        <label class="visually-hidden" for="subscribe-email">email address</label>
-        <input id="subscribe-email" type="email" name="email" placeholder="your email" autocomplete="email" required />
-        <button type="submit">subscribe</button>
-      </form>
-      <script src="/static/js/subscribe.js" defer></script>
+      <iframe src="{publication}/embed" title="subscribe to the dream machine" scrolling="no"></iframe>
     </section>
 """
 

@@ -30,15 +30,6 @@ a {
     color: inherit;
 }
 
-.visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-}
-
 .corners a {
     position: absolute;
     top: 17.5px;
@@ -324,64 +315,14 @@ article .meta a:hover {
     text-decoration: none;
 }
 
-.subscribe form {
-    display: flex;
-    max-width: 24rem;
+.subscribe iframe {
+    display: block;
+    width: 100%;
+    max-width: 30rem;
+    height: 320px;
     margin: 0 auto;
-    border: 1px solid var(--ink);
-    border-radius: 999px;
-    overflow: hidden;
-}
-
-.subscribe input,
-.subscribe button {
-    font: inherit;
-    font-size: 15px;
-    color: var(--ink);
-    border: 0;
-    margin: 0;
-    background: transparent;
-}
-
-.subscribe input {
-    flex: 1;
-    min-width: 0;
-    padding: 0.75em 1.1em;
-    font-weight: 300;
-    outline: none;
-}
-
-.subscribe input::placeholder {
-    color: var(--faint);
-}
-
-.subscribe button {
-    padding: 0.75em 1.3em;
-    font-weight: 700;
-    background: var(--ink);
-    color: #ffffff;
-    cursor: pointer;
-}
-
-.subscribe button:hover {
-    background: #000000;
-}
-
-.subscribe form:focus-within {
-    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
-}
-
-.subscribe button:disabled {
-    cursor: default;
-    opacity: 0.7;
-}
-
-.subscribe .subscribed {
-    margin: 0;
-    padding: 0.75em 0;
-    border: 1px solid transparent;
-    font-size: 15px;
-    font-weight: 700;
+    border: 1px solid #eeeeee;
+    background: #ffffff;
 }
 
 .neighbors {
