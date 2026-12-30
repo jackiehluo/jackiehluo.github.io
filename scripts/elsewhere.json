@@ -1,0 +1,65 @@
+[
+  {
+    "date": "2018-10-23",
+    "title": "i know the salaries of thousands of tech employees",
+    "venue": "onezero",
+    "kind": "elsewhere",
+    "url": "https://onezero.medium.com/i-know-the-salaries-of-thousands-of-tech-employees-4841bc26d753"
+  },
+  {
+    "date": "2018-07-26",
+    "title": "women who make",
+    "venue": "square corner",
+    "kind": "elsewhere",
+    "url": "https://medium.com/square-corner-blog/women-who-make-376b94742dc5"
+  },
+  {
+    "date": "2018-06-09",
+    "title": "learning, too late, from anthony bourdain",
+    "venue": "medium",
+    "kind": "elsewhere",
+    "url": "https://medium.com/@jackiehluo/learning-too-late-from-anthony-bourdain-bd1ee2145a04"
+  },
+  {
+    "date": "2018-05-28",
+    "title": "from react to ember: a modern comparison",
+    "venue": "talk",
+    "kind": "talk",
+    "url": "https://www.youtube.com/watch?v=7yxr4iBrZsw"
+  },
+  {
+    "date": "2017-07-07",
+    "title": "a tipping point (or not)",
+    "venue": "medium",
+    "kind": "elsewhere",
+    "url": "https://medium.com/@jackiehluo/a-tipping-point-or-not-8393fdf72d30"
+  },
+  {
+    "date": "2016-11-23",
+    "title": "disorientation",
+    "venue": "medium",
+    "kind": "elsewhere",
+    "url": "https://medium.com/@jackiehluo/disorientation-35aba444dda5"
+  },
+  {
+    "date": "2016-11-08",
+    "title": "truth in the age of the internet",
+    "venue": "medium",
+    "kind": "elsewhere",
+    "url": "https://medium.com/@jackiehluo/truth-in-the-age-of-the-internet-e934aac5d783"
+  },
+  {
+    "date": "2016-02-17",
+    "title": "a year of code",
+    "venue": "medium",
+    "kind": "elsewhere",
+    "url": "https://medium.com/@jackiehluo/a-year-of-code-c7bc1d4460cb"
+  },
+  {
+    "date": "2015-02-08",
+    "title": "on responsibility as a woman in tech",
+    "venue": "ladies storm hackathons",
+    "kind": "elsewhere",
+    "url": "https://medium.com/ladies-storm-hackathons/on-responsibility-as-a-woman-in-tech-8d8ef4884908"
+  }
+]
