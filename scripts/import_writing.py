@@ -150,14 +150,9 @@ def convert_body(body, slugs):
     return rewrite_links(body, slugs)
 
 
-def long_date(iso):
+def display_date(iso):
     d = datetime.fromisoformat(iso[:10])
-    return f"{d.strftime('%B').lower()} {d.day}, {d.year}"
-
-
-def short_date(iso):
-    d = datetime.fromisoformat(iso[:10])
-    return f"{d.strftime('%b').lower()} {d.day}"
+    return f"{d.strftime('%b')} {d.day}, {d.year}"
 
 
 HEAD = """<!DOCTYPE html>
@@ -239,7 +234,7 @@ def responses(piece):
 
 
 def meta_line(piece):
-    date = f'<time datetime="{piece["date"]}">{long_date(piece["date"])}</time>'
+    date = f'<time datetime="{piece["date"]}">{display_date(piece["date"])}</time>'
     if piece["venue"] is None:
         return f'        <p class="meta">{date}</p>\n'
     return (
@@ -263,7 +258,7 @@ def render_post(piece, newer, older):
         neighbors += "    </nav>\n"
     return (
         head(
-            title=f"{esc(piece['title'])} / jackie luo",
+            title=f"{esc(piece['title'])} | jackie luo",
             og_title=esc(piece["title"]),
             description=esc(piece["subtitle"]),
             canonical=f"{SITE}/writing/{piece['slug']}/",
@@ -299,13 +294,13 @@ def render_index(pieces):
         venue = f'<span class="venue">{esc(p["venue"])}</span>' if p["venue"] else ""
         subtitle = f'<span class="sub">{esc(p["subtitle"])}</span>' if p["subtitle"] else ""
         rows.append(
-            f'          <li><a href="/writing/{p["slug"]}/"><time datetime="{p["date"]}">{short_date(p["date"])}</time>'
+            f'          <li><a href="/writing/{p["slug"]}/"><time datetime="{p["date"]}">{display_date(p["date"])}</time>'
             f'<span class="name">{esc(p["title"])}{venue}</span>{subtitle}</a></li>'
         )
     rows.append("        </ol>\n      </section>")
     return (
         head(
-            title="writing / jackie luo",
+            title="writing | jackie luo",
             og_title="writing",
             description="essays on our minds, machines, and mythologies by jackie luo",
             canonical=f"{SITE}/writing/",
