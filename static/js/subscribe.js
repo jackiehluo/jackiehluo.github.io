@@ -13,7 +13,7 @@ document.querySelectorAll(".subscribe form").forEach((form) => {
       const note = document.createElement("p");
       note.className = "subscribed";
       note.setAttribute("role", "status");
-      note.textContent = "you’re in. new essays will come to your inbox.";
+      note.textContent = "subscribed!";
       form.replaceWith(note);
     } catch {
       button.disabled = false;
