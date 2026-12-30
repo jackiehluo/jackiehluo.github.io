@@ -189,7 +189,12 @@ SUBSCRIBE = """    <section class="subscribe" id="subscribe">
         <a href="{publication}" target="_blank">the dream machine</a> is where i write about our minds, machines, and
         mythologies. get new essays by email.
       </p>
-      <iframe src="{publication}/embed" title="subscribe to the dream machine" scrolling="no"></iframe>
+      <div class="field">
+        <iframe src="{publication}/embed?transparent=true" title="subscribe to the dream machine" scrolling="no"></iframe>
+        <span class="placeholder" aria-hidden="true">your email</span>
+        <span class="button" aria-hidden="true">subscribe</span>
+      </div>
+      <script src="/static/js/subscribe.js" defer></script>
     </section>
 """
 

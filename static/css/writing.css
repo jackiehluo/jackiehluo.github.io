@@ -315,14 +315,71 @@ article .meta a:hover {
     text-decoration: none;
 }
 
+.subscribe .field {
+    position: relative;
+    width: min(100%, 324px);
+    height: 38px;
+    margin: 0 auto;
+    border-radius: 999px;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.subscribe .field::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--ink);
+    border-radius: inherit;
+    pointer-events: none;
+}
+
 .subscribe iframe {
     display: block;
-    width: 100%;
-    max-width: 30rem;
+    width: calc(100% + 26px);
     height: 320px;
-    margin: 0 auto;
-    border: 1px solid #eeeeee;
+    margin: -183.5px 0 0 -13px;
+    border: 0;
+    filter: grayscale(1) brightness(1.07);
+}
+
+.subscribe .placeholder,
+.subscribe .button {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+    pointer-events: none;
+}
+
+.subscribe .placeholder {
+    left: 0;
+    right: 110px;
+    padding-left: 1.1em;
     background: #ffffff;
+    font-weight: 300;
+    color: var(--faint);
+}
+
+.subscribe .field.active .placeholder {
+    display: none;
+}
+
+.subscribe .button {
+    right: 0;
+    width: 111px;
+    justify-content: center;
+    background: var(--ink);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+@media (max-width: 321px) {
+    .subscribe iframe {
+        margin-top: -192.5px;
+    }
 }
 
 .neighbors {
