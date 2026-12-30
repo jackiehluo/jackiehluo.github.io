@@ -14,7 +14,7 @@ document.querySelectorAll(".subscribe form").forEach((form) => {
       const note = document.createElement("p");
       note.className = "subscribed";
       note.setAttribute("role", "status");
-      note.textContent = "subscribed!";
+      note.textContent = "check your email to confirm";
       form.replaceWith(note);
     } catch {
       button.disabled = false;
